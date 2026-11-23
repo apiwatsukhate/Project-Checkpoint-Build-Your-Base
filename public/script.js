@@ -327,21 +327,40 @@ function renderPortfolios() {
     if (currentVal) select.value = currentVal;
   });
 
-  portfolios.forEach((portfolio) => {
-    const card = document.createElement("div");
-    card.className = "card p-3 mb-3";
+  if (!portfolios.length) {
+    list.innerHTML = `
+      <div class="portfolio-empty">
+        <i class="fa-solid fa-folder-open"></i>
+        <p class="m-0">ยังไม่มี Portfolio ในระบบ ลองสร้าง Portfolio แรกทางด้านบนได้เลย</p>
+      </div>
+    `;
+    return;
+  }
 
+  portfolios.forEach((portfolio) => {
+    const card = document.createElement("article");
+    card.className = "card portfolio-card";
+
+    // ส่วนหัวการ์ด Portfolio
     const headerRow = document.createElement("div");
-    headerRow.className = "d-flex justify-content-between align-items-start gap-2 mb-2 flex-wrap";
+    headerRow.className = "portfolio-card-header";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "d-flex align-items-center gap-2 flex-wrap";
 
     const heading = document.createElement("h4");
     heading.className = "m-0 border-0 pb-0";
     heading.textContent = portfolio.displayedName || portfolio.name;
 
-    const actionGroup = document.createElement("div");
-    actionGroup.className = "d-flex gap-2";
+    const itemCountBadge = document.createElement("span");
+    itemCountBadge.className = "portfolio-count-badge";
+    itemCountBadge.textContent = `${(portfolio.items || []).length} items`;
 
-    // ปุ่ม Edit ข้อมูลหลักของ Portfolio
+    titleWrap.append(heading, itemCountBadge);
+
+    const actionGroup = document.createElement("div");
+    actionGroup.className = "portfolio-actions";
+
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "btn btn-sm btn-outline-primary";
@@ -349,14 +368,12 @@ function renderPortfolios() {
     editBtn.title = "แก้ไขข้อมูล Portfolio";
     editBtn.addEventListener("click", () => openEditPortfolioModal(portfolio.id));
 
-    // ปุ่ม Export เฉพาะ Portfolio นี้เป็น my-portfolio.json
     const exportBtn = document.createElement("a");
     exportBtn.href = `/api/portfolios/${portfolio.id}/export`;
     exportBtn.className = "btn btn-sm btn-export-json";
     exportBtn.innerHTML = '<i class="fa-solid fa-download"></i> Export JSON';
     exportBtn.title = "Download my-portfolio.json";
 
-    // ปุ่ม Delete Portfolio
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "btn btn-sm btn-outline-danger";
@@ -367,36 +384,49 @@ function renderPortfolios() {
     );
 
     actionGroup.append(editBtn, exportBtn, deleteBtn);
-    headerRow.append(heading, actionGroup);
+    headerRow.append(titleWrap, actionGroup);
 
-    const enjoy = document.createElement("p");
-    enjoy.innerHTML = `<strong>Enjoy:</strong> ${escapeHTML(portfolio.whatIEnjoy)}`;
+    // กล่องสรุปข้อมูลโปรไฟล์
+    const bioBox = document.createElement("div");
+    bioBox.className = "portfolio-bio-box";
+    bioBox.innerHTML = `
+      <div class="bio-row">
+        <span class="bio-label"><i class="fa-solid fa-heart"></i> Enjoy</span>
+        <span class="bio-text">${escapeHTML(portfolio.whatIEnjoy)}</span>
+      </div>
+      <div class="bio-row">
+        <span class="bio-label"><i class="fa-solid fa-compass"></i> Tried</span>
+        <span class="bio-text">${escapeHTML(portfolio.whatIveTried)}</span>
+      </div>
+      <div class="bio-row">
+        <span class="bio-label"><i class="fa-solid fa-sparkles"></i> Curious</span>
+        <span class="bio-text">${escapeHTML(portfolio.whatImCuriousAbout)}</span>
+      </div>
+    `;
 
-    const tried = document.createElement("p");
-    tried.innerHTML = `<strong>Tried:</strong> ${escapeHTML(portfolio.whatIveTried)}`;
+    card.append(headerRow, bioBox);
 
-    const curious = document.createElement("p");
-    curious.innerHTML = `<strong>Curious:</strong> ${escapeHTML(portfolio.whatImCuriousAbout)}`;
-
-    card.append(headerRow, enjoy, tried, curious);
+    // รายการ Items ด้านใน Portfolio
+    const itemsContainer = document.createElement("div");
+    itemsContainer.className = "portfolio-items-list";
 
     (portfolio.items || []).forEach((item) => {
       const itemCard = document.createElement("div");
-      itemCard.className = "border rounded p-3 mb-3";
+      itemCard.className = "portfolio-item-card";
 
       const itemHeader = document.createElement("div");
-      itemHeader.className = "d-flex justify-content-between align-items-start gap-2 mb-2";
+      itemHeader.className = "portfolio-item-header";
 
       const badgeHtml = item.hostGroup
-        ? `<span class="badge bg-warning text-dark ms-2">Booth: ${escapeHTML(item.hostGroup)}</span>`
+        ? `<span class="booth-tag"><i class="fa-solid fa-store"></i> ${escapeHTML(item.hostGroup)}</span>`
         : "";
 
       const title = document.createElement("h5");
       title.className = "m-0";
-      title.innerHTML = `<i class="fa-solid fa-folder-open"></i> ${escapeHTML(item.title)} ${badgeHtml}`;
+      title.innerHTML = `<i class="fa-solid fa-award"></i> <span>${escapeHTML(item.title)}</span> ${badgeHtml}`;
 
       const itemActions = document.createElement("div");
-      itemActions.className = "d-flex gap-2 flex-shrink-0";
+      itemActions.className = "portfolio-item-actions";
 
       const editItemBtn = document.createElement("button");
       editItemBtn.type = "button";
@@ -417,43 +447,58 @@ function renderPortfolios() {
       itemActions.append(editItemBtn, deleteItemBtn);
       itemHeader.append(title, itemActions);
 
-      const meta = document.createElement("p");
-      meta.innerHTML = `<strong>Type:</strong> ${escapeHTML(item.type)} | <strong>Date:</strong> ${escapeHTML(item.date)} | <strong>Role:</strong> ${escapeHTML(item.role)}`;
-
-      const description = document.createElement("p");
-      description.innerHTML = `<strong>Description:</strong> ${escapeHTML(item.description)}`;
-
-      const skills = document.createElement("p");
-      skills.innerHTML = `<strong>Skills:</strong> ${escapeHTML((item.skills || []).join(", "))}`;
-
-      const reflectionTitle = document.createElement("h6");
-      reflectionTitle.innerHTML = '<i class="fa-solid fa-lightbulb"></i> Reflection';
-
-      const reflection = document.createElement("div");
-      reflection.innerHTML = `
-        <p class="mb-1"><strong>What I did:</strong> ${escapeHTML(item.reflection?.whatIDid)}</p>
-        <p class="mb-1"><strong>What I learned:</strong> ${escapeHTML(item.reflection?.whatILearned)}</p>
-        <p class="mb-1"><strong>Challenge:</strong> ${escapeHTML(item.reflection?.challenge)}</p>
-        <p class="mb-1"><strong>Next step:</strong> ${escapeHTML(item.reflection?.nextStep)}</p>
+      const meta = document.createElement("div");
+      meta.className = "item-meta";
+      meta.innerHTML = `
+        <span><i class="fa-regular fa-folder"></i> ${escapeHTML(item.type)}</span>
+        <span><i class="fa-regular fa-calendar"></i> ${escapeHTML(item.date)}</span>
+        <span><i class="fa-regular fa-user"></i> ${escapeHTML(item.role)}</span>
       `;
 
-      const evidenceTitle = document.createElement("p");
-      evidenceTitle.className = "mt-2 mb-0";
-      evidenceTitle.innerHTML = "<strong>Evidence:</strong> ";
+      const description = document.createElement("p");
+      description.className = "item-description";
+      description.textContent = item.description || "";
 
-      if (Array.isArray(item.evidence) && item.evidence.length > 0) {
+      const skillsList = Array.isArray(item.skills) ? item.skills.filter(Boolean) : [];
+      const skillsWrap = document.createElement("div");
+      skillsWrap.className = "item-skills";
+      skillsList.forEach((skill) => {
+        const chip = document.createElement("span");
+        chip.className = "skill-chip";
+        chip.textContent = skill;
+        skillsWrap.appendChild(chip);
+      });
+
+      const reflectionBox = document.createElement("div");
+      reflectionBox.className = "item-reflection";
+      reflectionBox.innerHTML = `
+        <div class="reflection-heading"><i class="fa-solid fa-lightbulb"></i> Reflection</div>
+        <div class="reflection-grid">
+          <div><strong>What I did:</strong> ${escapeHTML(item.reflection?.whatIDid)}</div>
+          <div><strong>What I learned:</strong> ${escapeHTML(item.reflection?.whatILearned)}</div>
+          <div><strong>Challenge:</strong> ${escapeHTML(item.reflection?.challenge)}</div>
+          <div><strong>Next step:</strong> ${escapeHTML(item.reflection?.nextStep)}</div>
+        </div>
+      `;
+
+      const footerRow = document.createElement("div");
+      footerRow.className = "item-footer";
+
+      if (Array.isArray(item.evidence) && item.evidence.length > 0 && item.evidence[0]) {
         const evidence = document.createElement("a");
         evidence.href = item.evidence[0];
-        evidence.textContent = "View Evidence";
+        evidence.className = "evidence-link";
+        evidence.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> View Evidence';
         evidence.target = "_blank";
         evidence.rel = "noopener noreferrer";
-        evidenceTitle.appendChild(evidence);
+        footerRow.appendChild(evidence);
       }
 
-      itemCard.append(itemHeader, meta, description, skills, reflectionTitle, reflection, evidenceTitle);
-      card.appendChild(itemCard);
+      itemCard.append(itemHeader, meta, description, skillsWrap, reflectionBox, footerRow);
+      itemsContainer.appendChild(itemCard);
     });
 
+    card.appendChild(itemsContainer);
     list.appendChild(card);
   });
 }
