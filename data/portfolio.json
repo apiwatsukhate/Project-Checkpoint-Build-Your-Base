@@ -10,7 +10,7 @@
         "id": "item1794992897981",
         "title": "vdf vvfvd",
         "type": "vdf",
-        "date": "200000-02-15",
+        "date": "2026-11-23",
         "role": "test",
         "description": "ffff",
         "skills": [
@@ -27,14 +27,16 @@
         ]
       },
       {
-        "id": "item1794992931506",
-        "title": "ddd",
+        "id": "challengeGroup901",
+        "title": "สุ่ม ก-ฮ, สุ่ม A-Z, Find a color",
         "type": "Challenge",
-        "date": "2026-11-18",
-        "role": "Challenge Participant",
-        "description": "ssss",
+        "date": "2026-11-22",
+        "role": "nut",
+        "description": "Find a color,type to group by take a photo",
         "skills": [
-          "ssxc"
+          "ก-ฮ: ฟ ฟัน",
+          "A-Z: K",
+          "Color Light Blue"
         ],
         "reflection": {
           "whatIDid": "Completed the booth challenge activity.",
@@ -43,11 +45,11 @@
           "nextStep": "Apply this skill in future projects."
         },
         "evidence": [
-          "https://github.com/apiwatsukhate/Project-Checkpoint-Build-Your-Base.git"
+          "https://apiwatsukhate.github.io/GameChallenge/"
         ],
-        "challengeId": "G9101",
-        "hostGroup": "G9",
-        "category": "mix",
+        "challengeId": "G9_01",
+        "hostGroup": "Group 9",
+        "category": "mix skills",
         "schemaVersion": "1.0"
       }
     ]

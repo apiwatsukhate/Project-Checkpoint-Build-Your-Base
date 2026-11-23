@@ -119,7 +119,7 @@ textarea,
 select {
     width: 100%;
     padding: 12px 15px;
-    color: var(--text);
+    color: #5c4d45; /* สีข้อความที่พิมพ์จริงให้ดูนุ่มนวลลง */
     background-color: #fffdfb;
     border: 1px solid #e4d6cb;
     border-radius: 11px;
@@ -128,9 +128,25 @@ select {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* สีข้อความตัวอย่าง (Placeholder) ให้จางลง */
 input::placeholder,
 textarea::placeholder {
-    color: #96877e;
+    color: #c7bcb4;
+    font-size: 0.8rem;
+    opacity: 1;
+}
+
+/* จางลงอีกเล็กน้อยเมื่อคลิกเข้าไปพิมพ์ */
+input:focus::placeholder,
+textarea:focus::placeholder {
+    color: #cfc4bc;
+}
+
+/* ช่องแสดงผลแบบอ่านอย่างเดียว (เช่น Generated JSON) */
+input[readonly],
+textarea[readonly] {
+    color: #85766e;
+    background-color: #faf6f2;
 }
 
 textarea {
@@ -172,6 +188,7 @@ button[type="submit"],
     color: #ffffff;
     background: var(--warm-gradient);
     box-shadow: 0 7px 16px rgba(185, 95, 69, 0.2);
+    margin-top: 8px;
 }
 
 button[type="submit"]:hover,
@@ -179,6 +196,7 @@ button[type="submit"]:hover,
     color: #ffffff;
     box-shadow: 0 10px 21px rgba(185, 95, 69, 0.27);
     transform: translateY(-2px);
+    margin-top: 8px;
 }
 
 /* ปุ่มล้างฟอร์ม */
@@ -263,6 +281,20 @@ button[type="reset"]:hover {
     text-decoration: underline;
 }
 
+/* สีปุ่ม Export JSON ให้เข้ากับธีมและอ่านง่ายทั้งตอนปกติและตอนชี้ */
+#portfolio-list a.btn-export-json {
+    color: var(--terracotta);
+    text-decoration: none;
+}
+
+#portfolio-list a.btn-export-json:hover,
+#portfolio-list a.btn-export-json:focus {
+    color: #ffffff;
+    background: var(--warm-gradient);
+    border-color: transparent;
+    text-decoration: none;
+}
+
 /* กล่องแนะนำการเริ่มต้น */
 .quick-guide {
     margin-bottom: 18px;
@@ -307,6 +339,26 @@ button[type="reset"]:hover {
     margin-right: 8px;
     color: var(--coral);
     font-weight: 700;
+}
+
+/* คำอธิบายด้านบนช่องกรอกข้อมูล */
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form-hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.form-hint2 {
+    color: var(--muted);
+    font-weight: 650;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
 }
 
 /* เส้นคั่น */

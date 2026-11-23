@@ -1,14 +1,28 @@
 [
     {
-        "challengeId": "G09-101",
-        "hostGroup": "G09",
-        "category": "discover",
-        "title": "Take a photo of the base",
-        "description": "Take a photo of the base and submit it as evidence.",
+        "schemaVersion": "1.0",
+        "id": "challengeGroup901",
+        "challengeId": "G9_01",
+        "hostGroup": "Group 9",
+        "category": "mix skills",
+        "title": "สุ่ม ก-ฮ, สุ่ม A-Z, Find a color",
+        "type": "Challenge",
+        "date": "2026-11-22",
+        "role": "nut",
+        "description": "Find a color,type to group by take a photo",
         "skills": [
-            "Photography",
-            "Observation"
+            "ก-ฮ: ฟ ฟัน",
+            "A-Z: K",
+            "Color Light Blue"
         ],
-        "defaultEvidenceUrl": "https://example.com/discover-base-evidence"
+        "reflection": {
+            "whatIDid": "Completed the booth challenge activity.",
+            "whatILearned": "Learned new concepts through hands-on practice.",
+            "challenge": "Adapting to the time limit and requirements.",
+            "nextStep": "Apply this skill in future projects."
+        },
+        "evidence": [
+            "https://apiwatsukhate.github.io/GameChallenge/"
+        ]
     }
 ]

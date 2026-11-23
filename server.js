@@ -160,6 +160,104 @@ app.post("/api/portfolios/:id/import-item", (req, res) => {
   res.status(201).json(importedItem);
 });
 
+// แก้ไขข้อมูลหลักของ Portfolio
+app.put("/api/portfolios/:id", (req, res) => {
+  const portfolios = readPortfolios();
+  const idx = portfolios.findIndex((p) => p.id === req.params.id);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Portfolio not found." });
+  }
+
+  const error = validatePortfolio(req.body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  portfolios[idx] = {
+    ...portfolios[idx],
+    displayedName: (req.body.displayedName || req.body.name).trim(),
+    whatIEnjoy: req.body.whatIEnjoy.trim(),
+    whatIveTried: req.body.whatIveTried.trim(),
+    whatImCuriousAbout: req.body.whatImCuriousAbout.trim(),
+  };
+
+  writePortfolios(portfolios);
+  res.json(portfolios[idx]);
+});
+
+// แก้ไข Portfolio Item ภายใน Portfolio
+app.put("/api/portfolios/:id/items/:itemId", (req, res) => {
+  const portfolios = readPortfolios();
+  const portfolio = portfolios.find((p) => p.id === req.params.id);
+  if (!portfolio) {
+    return res.status(404).json({ error: "Portfolio not found." });
+  }
+
+  portfolio.items = portfolio.items || [];
+  const itemIdx = portfolio.items.findIndex((item) => item.id === req.params.itemId);
+  if (itemIdx === -1) {
+    return res.status(404).json({ error: "Portfolio item not found." });
+  }
+
+  const error = validatePortfolioItem(req.body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  const existingItem = portfolio.items[itemIdx];
+  portfolio.items[itemIdx] = {
+    ...existingItem,
+    title: req.body.title.trim(),
+    type: req.body.type.trim(),
+    date: req.body.date.trim(),
+    role: req.body.role.trim(),
+    description: req.body.description.trim(),
+    skills: req.body.skills.map((s) => s.trim()).filter(Boolean),
+    reflection: {
+      whatIDid: req.body.reflection.whatIDid.trim(),
+      whatILearned: req.body.reflection.whatILearned.trim(),
+      challenge: req.body.reflection.challenge.trim(),
+      nextStep: req.body.reflection.nextStep.trim(),
+    },
+    evidence: req.body.evidence.map((e) => e.trim()),
+  };
+
+  writePortfolios(portfolios);
+  res.json(portfolio.items[itemIdx]);
+});
+
+// ลบ Portfolio ทั้งรายการ
+app.delete("/api/portfolios/:id", (req, res) => {
+  const portfolios = readPortfolios();
+  const idx = portfolios.findIndex((p) => p.id === req.params.id);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Portfolio not found." });
+  }
+
+  const [deleted] = portfolios.splice(idx, 1);
+  writePortfolios(portfolios);
+  res.json({ message: "Portfolio deleted.", deletedId: deleted.id });
+});
+
+// ลบ Portfolio Item ภายใน Portfolio
+app.delete("/api/portfolios/:id/items/:itemId", (req, res) => {
+  const portfolios = readPortfolios();
+  const portfolio = portfolios.find((p) => p.id === req.params.id);
+  if (!portfolio) {
+    return res.status(404).json({ error: "Portfolio not found." });
+  }
+
+  portfolio.items = portfolio.items || [];
+  const itemIdx = portfolio.items.findIndex((item) => item.id === req.params.itemId);
+  if (itemIdx === -1) {
+    return res.status(404).json({ error: "Portfolio item not found." });
+  }
+
+  const [deletedItem] = portfolio.items.splice(itemIdx, 1);
+  writePortfolios(portfolios);
+  res.json({ message: "Portfolio item deleted.", deletedItemId: deletedItem.id });
+});
+
 // 5. Export เฉพาะ Portfolio รายบุคคล (my-portfolio.json)
 app.get("/api/portfolios/:id/export", (req, res) => {
   const portfolios = readPortfolios();

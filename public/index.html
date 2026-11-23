@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Learning Portfolio - CS100 Power Up</title>
+    <title>My Portfolio - CS100 Power Up</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -15,11 +15,11 @@
 
     <h1>
         <i class="fa-solid fa-folder-open"></i>
-        My Learning Portfolios
+        My Portfolios
     </h1>
 
     <div class="row g-4">
-       
+
         <div class="col-12 col-lg-6">
             <div class="quick-guide">
                 <div class="quick-guide-icon">
@@ -35,10 +35,25 @@
             <h3><i class="fa-solid fa-user-plus"></i> Create Portfolio</h3>
             <section>
                 <form id="portfolio-form">
-                    <input class="form-control mb-2" name="displayedName" placeholder="Your Displayed Name" required>
-                    <textarea class="form-control mb-2" name="whatIEnjoy" placeholder="What I Enjoy" required></textarea>
-                    <textarea class="form-control mb-2" name="whatIveTried" placeholder="What I've Tried" required></textarea>
-                    <textarea class="form-control mb-2" name="whatImCuriousAbout" placeholder="What I'm Curious About" required></textarea>
+                    <div class="field-group">
+                        <div class="form-hint">Your Portfolio Name</div>
+                        <input class="form-control" name="displayedName" placeholder="Enter your portfolio name" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I Enjoy</div>
+                        <textarea class="form-control" name="whatIEnjoy" placeholder="I like designing user-friendly interfaces and experimenting with interactive web development." required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I've Tried</div>
+                        <textarea class="form-control" name="whatIveTried" placeholder="I've built a simple website using HTML/CSS and experimented with Git/GitHub for the first time" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I'm Curious About</div>
+                        <textarea class="form-control" name="whatImCuriousAbout" placeholder="I'm interested in learning more about Backend API development and system design to support multiple users" required></textarea>
+                    </div>
 
                     <button type="submit">
                         <i class="fa-solid fa-user-plus"></i> Create Portfolio
@@ -55,20 +70,71 @@
             <h3><i class="fa-solid fa-paperclip"></i> Add Portfolio Item</h3>
             <section>
                 <form id="item-form">
-                    <select class="form-select mb-2 portfolio-select" name="portfolioId" required>
-                        <option value="">Select Portfolio</option>
-                    </select>
-                    <input class="form-control mb-2" name="title" placeholder="Title" required>
-                    <input class="form-control mb-2" name="type" placeholder="Type (e.g. Course Assignment, Project)" required>
-                    <input class="form-control mb-2" type="date" name="date" required>
-                    <input class="form-control mb-2" name="role" placeholder="Role" required>
-                    <textarea class="form-control mb-2" name="description" placeholder="Description" required></textarea>
-                    <input class="form-control mb-2" name="skills" placeholder="Skills (comma separated: HTML, CSS, JS)" required>
-                    <textarea class="form-control mb-2" name="whatIDid" placeholder="Reflection: What I did" required></textarea>
-                    <textarea class="form-control mb-2" name="whatILearned" placeholder="Reflection: What I learned" required></textarea>
-                    <textarea class="form-control mb-2" name="challenge" placeholder="Reflection: Challenge" required></textarea>
-                    <textarea class="form-control mb-2" name="nextStep" placeholder="Reflection: Next step" required></textarea>
-                    <input class="form-control mb-2" type="url" name="evidence" placeholder="Evidence URL (https://...)" required>
+                    <div class="field-group">
+                        <div class="form-hint">Select Portfolio</div>
+                        <select class="form-select portfolio-select" name="portfolioId" required>
+                            <option value="">Select Portfolio</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Title</div>
+                        <input class="form-control" name="title" placeholder="CS100 Mini Portfolio Website" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Type</div>
+                        <input class="form-control" name="type" placeholder="Course Assignment, Project, Workshop" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Date (MM/DD/YYYY)</div>
+                        <input class="form-control" type="date" name="date" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Role</div>
+                        <input class="form-control" name="role" placeholder="Frontend Developer / Presenter" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Description</div>
+                        <textarea class="form-control" name="description" placeholder="Developed a portfolio website and integrated it with a REST API to store data" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Skills</div>
+                        <input class="form-control" name="skills" placeholder="HTML, CSS, JavaScript, Bootstrap" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint2">Reflection</div>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I did</div>
+                        <textarea class="form-control" name="whatIDid" placeholder="Designed the form layout and wrote functions to fetch data from the server" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I learned</div>
+                        <textarea class="form-control" name="whatILearned" placeholder="Gained understanding of JSON data transmission and data validation techniques" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Challenge</div>
+                        <textarea class="form-control" name="challenge" placeholder="Initially had trouble with the mobile layout, so adjusted the Grid classes and spacing" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Next Step</div>
+                        <textarea class="form-control" name="nextStep" placeholder="Add a search and filter feature based on skills of interest" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Evidence Link</div>
+                        <input class="form-control" type="url" name="evidence" placeholder="https://..." required>
+                    </div>
 
                     <button type="submit">
                         <i class="fa-solid fa-folder-plus"></i> Add Portfolio Item
@@ -86,18 +152,49 @@
             <section>
                 <p class="text-muted small">สำหรับเจ้าของบูธ: กรอกข้อมูลผู้เล่นที่ทำ Challenge สำเร็จเพื่อสร้าง JSON ส่งให้เพื่อน Copy หรือดาวน์โหลด</p>
                 <form id="booth-generator-form">
-                    <input class="form-control mb-2" name="hostGroup" placeholder="Host Group Name (e.g. Group 05)" required>
-                    <input class="form-control mb-2" name="challengeId" placeholder="Challenge ID (e.g. CH-01)" required>
-                    <select class="form-select mb-2" name="category" required>
-                        <option value="discover">Category: Discover (ลองสิ่งใหม่)</option>
-                        <option value="mix">Category: Mix Skills (ผสมทักษะ)</option>
-                        <option value="levelup">Category: Level Up (พัฒนาต่อยอด)</option>
-                    </select>
-                    <input class="form-control mb-2" name="title" placeholder="Challenge Title (e.g. Fix This Poster Challenge)" required>
-                    <input class="form-control mb-2" name="role" value="Challenge Participant" placeholder="Role" required>
-                    <textarea class="form-control mb-2" name="description" placeholder="What the participant accomplished at the booth" required></textarea>
-                    <input class="form-control mb-2" name="skills" placeholder="the resulting color" required>
-                    <input class="form-control mb-2" type="url" name="evidence" placeholder="Evidence URL (https://...)" required>
+                    <div class="field-group">
+                        <div class="form-hint">Host Group</div>
+                        <input class="form-control" name="hostGroup" value="Group 09" placeholder="Group 09" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Challenge ID</div>
+                        <input class="form-control" name="challengeId" value="G9_01" placeholder="G9_01" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Category</div>
+                        <select class="form-select" name="category" required>
+                            <option value="discover">Discover</option>
+                            <option value="mix">Mix Skills</option>
+                            <option value="levelup">Level Up</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Challenge Title</div>
+                        <input class="form-control" name="title" value="Find a Color Challenge Booth" placeholder="Find a Color Challenge Booth" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Challenge Participant Role</div>
+                        <input class="form-control" name="role" value="Challenge Participant" placeholder="Challenge Participant" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Description</div>
+                        <textarea class="form-control" name="description" placeholder="Find a color to group by take a photo" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Skills</div>
+                        <input class="form-control" name="skills" value="Observation,Problem Solving" placeholder="Observation,Problem Solving" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Evidence URL</div>
+                        <input class="form-control" type="url" name="evidence" value="https://github.com/apiwatsukhate/Project-Checkpoint-Build-Your-Base.git" placeholder="ตัวอย่าง: https://..." required>
+                    </div>
 
                     <button type="submit">
                         <i class="fa-solid fa-code"></i> Generate Item JSON
@@ -106,7 +203,8 @@
 
                 <div class="mt-3">
                     <label class="form-label">Generated JSON (ให้เพื่อนกด Copy หรือ Download):</label>
-                    <textarea id="generated-item-json" class="form-control mb-2" rows="6" readonly placeholder="JSON will appear here..."></textarea>
+                    <div class="form-hint">ผลลัพธ์ JSON ที่สร้างอัตโนมัติสำหรับส่งต่อให้เพื่อนนำไป Import</div>
+                    <textarea id="generated-item-json" class="form-control mb-2" rows="6"></textarea>
                     <div class="d-flex gap-2">
                         <button type="button" id="copy-json-btn" class="btn btn-outline-secondary w-50">
                             <i class="fa-solid fa-copy"></i> Copy JSON
@@ -128,34 +226,51 @@
                 <!-- ปุ่มเลือกไฟล์ .json -->
                 <div class="mb-3">
                     <label for="import-json-file" class="form-label fw-bold">
-                        <i class="fa-solid fa-upload"></i> เลือกไฟล์ .json (Upload File):
+                        <i class="fa-solid fa-upload"></i> Choose .json (Upload File):
                     </label>
+                    <div class="form-hint">เลือกไฟล์นามสกุล .json ของ Item ที่ได้รับจากบูธเพื่อน (ตัวอย่าง: portfolio-item.json)</div>
                     <input class="form-control" type="file" id="import-json-file" accept=".json,application/json">
                 </div>
 
                 <label for="import-json-input" class="form-label fw-bold">หรือวางข้อความ JSON (Paste JSON):</label>
-                <textarea id="import-json-input" class="form-control mb-2" rows="5" placeholder='Paste Portfolio Item JSON here...'></textarea>
-                
+                <div class="form-hint">นำข้อความ JSON ที่เพื่อน Copy มาวางที่นี่ แล้วกดปุ่ม Load & Preview JSON</div>
+                <textarea id="import-json-input" class="form-control mb-2" rows="5" ></textarea>
+
                 <button type="button" id="parse-json-btn" class="btn btn-secondary w-100 mb-3">
                     <i class="fa-solid fa-magnifying-glass"></i> 1. Load & Preview JSON
                 </button>
 
                 <form id="import-confirm-form" style="display: none;">
                     <div class="alert alert-info py-2 small" id="import-preview-header"></div>
-                    
-                    <label>เลือก Portfolio ของคุณ:</label>
-                    <select class="form-select mb-2 portfolio-select" name="targetPortfolioId" required>
-                        <option value="">Select Your Portfolio</option>
-                    </select>
 
-                    <label>ตรวจสอบ/แก้ไข Reflection ของคุณ:</label>
-                    <textarea class="form-control mb-2" name="whatIDid" placeholder="What I did" required></textarea>
-                    <textarea class="form-control mb-2" name="whatILearned" placeholder="What I learned" required></textarea>
-                    <textarea class="form-control mb-2" name="challenge" placeholder="Challenge faced" required></textarea>
-                    <textarea class="form-control mb-2" name="nextStep" placeholder="Next step" required></textarea>
+                    <div class="field-group">
+                        <label>เลือก Portfolio ของคุณ:</label>
+                        <div class="form-hint">เลือกพอร์ตโฟลิโอปลายทางที่คุณต้องการนำ Item นี้ไปเก็บไว้</div>
+                        <select class="form-select portfolio-select" name="targetPortfolioId" required>
+                            <option value="">Select Your Portfolio</option>
+                        </select>
+                    </div>
 
-                    <label>Evidence URL:</label>
-                    <input class="form-control mb-2" type="url" name="evidence" required>
+                    <div class="field-group">
+                        <label>ตรวจสอบ/แก้ไข Reflection ของคุณ:</label>
+                        <div class="form-hint mt-1">What I Did:</div>
+                        <textarea class="form-control" name="whatIDid" placeholder="Completed the booth challenge activity." required></textarea>
+
+                        <div class="form-hint mt-2">What I Learned:</div>
+                        <textarea class="form-control" name="whatILearned" placeholder="Learned new concepts through hands-on practice." required></textarea>
+
+                        <div class="form-hint mt-2">Challenges:</div>
+                        <textarea class="form-control" name="challenge" placeholder="Adapting to the time limit and requirements." required></textarea>
+
+                        <div class="form-hint mt-2">Next Steps:</div>
+                        <textarea class="form-control" name="nextStep" placeholder="Apply this skill in future projects." required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Evidence URL:</label>
+                        <div class="form-hint">ตรวจสอบหรือแก้ไขลิงก์หลักฐาน</div>
+                        <input class="form-control" type="url" name="evidence" placeholder="https://..." required>
+                    </div>
 
                     <button type="submit">
                         <i class="fa-solid fa-cloud-arrow-up"></i> 2. Save Imported Item to Server
@@ -164,54 +279,79 @@
             </section>
         </div>
     </div>
-<!-- Mini Challenge: Random Color Generator -->
-<div class="row g-4 mt-2">
-    <div class="col-12">
-        <h3><i class="fa-solid fa-palette"></i> Color Challenge (สุ่มสี)</h3>
-        <section>
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-4 border"
-                 style="background: linear-gradient(135deg, #ffffff 0%, #fff8f3 100%);">
-                <div class="d-flex align-items-center gap-3">
-                    <!-- กล่องแสดงสีหลัก -->
-                    <div id="color-swatch" class="rounded-4 shadow-sm flex-shrink-0"
-                         style="width: 84px; height: 84px; background-color: #3B82F6; border: 3px solid rgba(0, 0, 0, 0.1); transition: all 0.25s ease;">
+
+    <!-- Mini Challenge: Random Color Generator -->
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <h3><i class="fa-solid fa-palette"></i> Color Challenge (สุ่มสี)</h3>
+            <section>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-4 border"
+                     style="background: linear-gradient(135deg, #ffffff 0%, #fff8f3 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- กล่องแสดงสีหลัก -->
+                        <div id="color-swatch" class="rounded-4 shadow-sm flex-shrink-0"
+                             style="width: 84px; height: 84px; background-color: #3B82F6; border: 3px solid rgba(0, 0, 0, 0.1); transition: all 0.25s ease;">
+                        </div>
+
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span id="color-name" class="fw-bold fs-4 text-dark">Blue</span>
+                                <span id="color-status-badge" class="badge rounded-pill bg-success-subtle text-success small" style="display: none;"></span>
+                            </div>
+                            <div class="text-muted small mb-2">
+                                สุ่มสีง่ายๆ สำหรับเล่นชาเลนจ์ และนำมาใช้ในฟอร์ม Challenge
+                            </div>
+                            <!-- แถบประวัติสีล่าสุด (กดย้อนเลือกได้) -->
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted" style="font-size: 0.75rem;">สีล่าสุด:</span>
+                                <div id="color-history" class="d-flex align-items-center gap-1"></div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <span id="color-name" class="fw-bold fs-4 text-dark">Blue</span>
-                            <span id="color-status-badge" class="badge rounded-pill bg-success-subtle text-success small" style="display: none;"></span>
-                        </div>
-                        <div class="text-muted small mb-2">
-                            สุ่มสีง่ายๆ สำหรับเล่นชาเลนจ์ และนำมาให้กลุ่มเรห
-                        </div>
-                        <!-- แถบประวัติสีล่าสุด (กดย้อนเลือกได้) -->
-                        <div class="d-flex align-items-center gap-2">
-                      <span class="text-muted" style="font-size: 0.75rem;">สีล่าสุด:</span>
-                            <div id="color-history" class="d-flex align-items-center gap-1"></div>
-                        </div>
+                    <!-- กลุ่มปุ่มกด -->
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="random-color-btn" class="btn btn-primary btn-sm px-3">
+                            <i class="fa-solid fa-shuffle"></i> สุ่มสีใหม่
+                        </button>
+                        <button type="button" id="copy-color-btn" class="btn btn-outline-secondary btn-sm px-3">
+                            <i class="fa-solid fa-copy"></i> Copy ชื่อสี
+                        </button>
+                        <button type="button" id="apply-color-skill-btn" class="btn btn-outline-success btn-sm px-3">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> เติมลงช่อง Description
+                        </button>
                     </div>
                 </div>
-
-                <!-- กลุ่มปุ่มกด -->
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="button" id="random-color-btn" class="btn btn-primary btn-sm px-3">
-                        <i class="fa-solid fa-shuffle"></i> สุ่มสีใหม่
-                    </button>
-                    <button type="button" id="copy-color-btn" class="btn btn-outline-secondary btn-sm px-3">
-                        <i class="fa-solid fa-copy"></i> Copy ชื่อสี
-                    </button>
-                    <button type="button" id="apply-color-skill-btn" class="btn btn-outline-success btn-sm px-3">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> เติมลงช่อง Skills
-                    </button>
-                </div>
-            </div>
-        </section>
+            </section>
+        </div>
     </div>
-</div>
+
+    <!-- ปุ่มลิงก์ไปเว็บ GameChallenge ก่อนส่วน Color Challenge -->
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-4 border"
+                 style="background: var(--soft-gradient);">
+                <div>
+                    <div class="fw-bold" style="color: var(--terracotta);">
+                        <i class="fa-solid fa-trophy"></i> Game Challenge Portal
+                    </div>
+                    <div class="text-muted small">
+                        เปิดหน้าเว็บ GameChallenge เพื่อดูรายละเอียดหรือเล่นชาเลนจ์เพิ่มเติม
+                    </div>
+                </div>
+                <a href="https://apiwatsukhate.github.io/GameChallenge/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-primary btn-sm px-3">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> ไปที่เว็บ GameChallenge
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- ส่วนแสดงผลรายการ Portfolio ทั้งหมดจาก Server -->
     <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-        <h3 class="m-0"><i class="fa-solid fa-list"></i> Portfolio List (Live from Server)</h3>
+        <h3 class="m-0"><i class="fa-solid fa-list"></i> Portfolio List </h3>
         <button type="button" id="refresh-btn" class="btn btn-sm btn-outline-dark">
             <i class="fa-solid fa-rotate"></i> Refresh
         </button>
@@ -221,6 +361,127 @@
         <div id="portfolio-list"></div>
     </section>
 
+    <!-- Modal แก้ไขข้อมูล Portfolio -->
+    <div class="modal fade" id="editPortfolioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Edit Portfolio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="edit-portfolio-form" class="modal-body">
+                    <input type="hidden" name="portfolioId">
+
+                    <div class="field-group">
+                        <div class="form-hint">Portfolio Name</div>
+                        <input class="form-control" name="displayedName" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I Enjoy</div>
+                        <textarea class="form-control" name="whatIEnjoy" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I've Tried</div>
+                        <textarea class="form-control" name="whatIveTried" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">What I'm Curious About</div>
+                        <textarea class="form-control" name="whatImCuriousAbout" required></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                        <button type="submit">
+                            <i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal แก้ไข Portfolio Item -->
+    <div class="modal fade" id="editItemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Edit Portfolio Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="edit-item-form" class="modal-body">
+                    <input type="hidden" name="portfolioId">
+                    <input type="hidden" name="itemId">
+
+                    <div class="field-group">
+                        <div class="form-hint">Title</div>
+                        <input class="form-control" name="title" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Type</div>
+                        <input class="form-control" name="type" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Date</div>
+                        <input class="form-control" type="date" name="date" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Role</div>
+                        <input class="form-control" name="role" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Description</div>
+                        <textarea class="form-control" name="description" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Skills</div>
+                        <input class="form-control" name="skills" required>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Reflection: What I did</div>
+                        <textarea class="form-control" name="whatIDid" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Reflection: What I learned</div>
+                        <textarea class="form-control" name="whatILearned" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Reflection: Challenge</div>
+                        <textarea class="form-control" name="challenge" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Reflection: Next step</div>
+                        <textarea class="form-control" name="nextStep" required></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="form-hint">Evidence URL</div>
+                        <input class="form-control" type="url" name="evidence" required>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-2">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                        <button type="submit">
+                            <i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     <script src="exchange.js"></script>
     <script src="color-challenge.js"></script>

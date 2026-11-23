@@ -5,7 +5,7 @@
   const historyContainer = document.querySelector("#color-history");
   const randomBtn = document.querySelector("#random-color-btn");
   const copyBtn = document.querySelector("#copy-color-btn");
-  const applySkillBtn = document.querySelector("#apply-color-skill-btn");
+  const applyDescBtn = document.querySelector("#apply-color-skill-btn");
 
   if (!swatch || !randomBtn) return;
 
@@ -111,22 +111,22 @@
     });
   }
 
-  if (applySkillBtn) {
-    applySkillBtn.addEventListener("click", function () {
-      // เจาะจงเฉพาะช่อง skills ในฟอร์มของ Challenge / Booth เท่านั้น
-      const boothSkillInput = document.querySelector('#booth-generator-form input[name="skills"]');
-      if (!boothSkillInput) return;
+  if (applyDescBtn) {
+    applyDescBtn.addEventListener("click", function () {
+      const boothDescInput = document.querySelector('#booth-generator-form textarea[name="description"]');
+      if (!boothDescInput) return;
 
-      const tag = "Color " + currentColor.name;
-      const current = boothSkillInput.value.trim();
+      const phrase = `Find a ${currentColor.name} to group by take a photo`;
+      const current = boothDescInput.value.trim();
+      const pattern = /^Find a .+ to group by take a photo$/i;
 
-      if (!current) {
-        boothSkillInput.value = tag;
-      } else if (!current.includes(tag)) {
-        boothSkillInput.value = current + ", " + tag;
+      if (!current || pattern.test(current)) {
+        boothDescInput.value = phrase;
+      } else {
+        boothDescInput.value = current + "\n" + phrase;
       }
 
-      showStatus("เติม " + tag + " ลงช่อง Skills ของ Challenge แล้ว ✓");
+      showStatus("เติมคำสั่งสี " + currentColor.name + " ลงช่อง Description แล้ว ✓");
     });
   }
 
