@@ -1,7 +1,13 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const { validatePortfolio, validatePortfolioItem } = require("./validator");
+const {
+  validatePortfolio,
+  validatePortfolioItem,
+  isDuplicateDisplayedName,
+  isDuplicatePortfolioId,
+  isDuplicateItemId,
+} = require("./validator");
 const { validateExchangeItem } = require("./item-exchange-validator");
 
 const app = express();
@@ -11,16 +17,23 @@ const DATA_DIR = path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "portfolio.json");
 
 app.use(express.json());
-// ให้บริการไฟล์ Frontend เฉพาะในโฟลเดอร์ public เท่านั้น (ป้องกันการเข้าถึง data/)
 app.use(express.static(path.join(__dirname, "public")));
 
-// ตรวจสอบและสร้างไฟล์ data/portfolio.json เริ่มต้นหากยังไม่มี
+// สร้าง ID ที่ไม่ซ้ำในไฟล์แน่นอนแม้กดพร้อมกันในมิลลิวินาทีเดียวกัน
+function generateUniqueId(prefix, existsFn) {
+  let candidate = prefix + Date.now();
+  let counter = 1;
+  while (existsFn(candidate)) {
+    candidate = `${prefix}${Date.now()}_${counter++}`;
+  }
+  return candidate;
+}
+
 function ensureDataFile() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(DATA_FILE)) {
-    // โหลดข้อมูลตัวอย่างเริ่มต้นถ้ามี
     const sample1Path = path.join(DATA_DIR, "sample-portfolio-1.json");
     const sample2Path = path.join(DATA_DIR, "sample-portfolio-2.json");
     const initialData = [];
@@ -55,7 +68,7 @@ app.get("/api/portfolios", (req, res) => {
   }
 });
 
-// 2. สร้าง Portfolio ใหม่
+// 2. สร้าง Portfolio ใหม่ (ป้องกัน id ซ้ำ และ displayedName ซ้ำ)
 app.post("/api/portfolios", (req, res) => {
   const error = validatePortfolio(req.body);
   if (error) {
@@ -63,9 +76,28 @@ app.post("/api/portfolios", (req, res) => {
   }
 
   const portfolios = readPortfolios();
+  const cleanName = (req.body.displayedName || req.body.name).trim();
+
+  if (isDuplicateDisplayedName(portfolios, cleanName)) {
+    return res.status(409).json({
+      error: `ชื่อ "${cleanName}" มีอยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น`,
+    });
+  }
+
+  const requestedId = typeof req.body.id === "string" ? req.body.id.trim() : "";
+  if (requestedId && isDuplicatePortfolioId(portfolios, requestedId)) {
+    return res.status(409).json({
+      error: `Duplicate Portfolio ID (${requestedId}): รหัสนี้มีอยู่ในไฟล์แล้ว`,
+    });
+  }
+
+  const newId =
+    requestedId ||
+    generateUniqueId("portfolio", (id) => isDuplicatePortfolioId(portfolios, id));
+
   const newPortfolio = {
-    id: "portfolio" + Date.now(),
-    displayedName: (req.body.displayedName || req.body.name).trim(),
+    id: newId,
+    displayedName: cleanName,
     whatIEnjoy: req.body.whatIEnjoy.trim(),
     whatIveTried: req.body.whatIveTried.trim(),
     whatImCuriousAbout: req.body.whatImCuriousAbout.trim(),
@@ -77,7 +109,7 @@ app.post("/api/portfolios", (req, res) => {
   res.status(201).json(newPortfolio);
 });
 
-// 3. เพิ่ม Portfolio Item ปกติ
+// 3. เพิ่ม Portfolio Item ปกติ (ป้องกัน item id ซ้ำทั้งไฟล์)
 app.post("/api/portfolios/:id/items", (req, res) => {
   const portfolios = readPortfolios();
   const portfolio = portfolios.find((p) => p.id === req.params.id);
@@ -90,8 +122,19 @@ app.post("/api/portfolios/:id/items", (req, res) => {
     return res.status(400).json({ error });
   }
 
+  const requestedItemId = typeof req.body.id === "string" ? req.body.id.trim() : "";
+  if (requestedItemId && isDuplicateItemId(portfolios, requestedItemId)) {
+    return res.status(409).json({
+      error: `Duplicate Item ID (${requestedItemId}): รหัส Item นี้มีอยู่ในไฟล์แล้ว`,
+    });
+  }
+
+  const newItemId =
+    requestedItemId ||
+    generateUniqueId("item", (id) => isDuplicateItemId(portfolios, id));
+
   const newItem = {
-    id: "item" + Date.now(),
+    id: newItemId,
     title: req.body.title.trim(),
     type: req.body.type.trim(),
     date: req.body.date.trim(),
@@ -112,7 +155,7 @@ app.post("/api/portfolios/:id/items", (req, res) => {
   res.status(201).json(newItem);
 });
 
-// 4. Import Portfolio Item จากบูธเพื่อน (Exchange)
+// 4. Import Portfolio Item จากบูธเพื่อน (ป้องกัน id ซ้ำทั้งใน Portfolio เดิมและทั้งไฟล์)
 app.post("/api/portfolios/:id/import-item", (req, res) => {
   const portfolios = readPortfolios();
   const portfolio = portfolios.find((p) => p.id === req.params.id);
@@ -125,15 +168,12 @@ app.post("/api/portfolios/:id/import-item", (req, res) => {
     return res.status(400).json({ error });
   }
 
-  // ป้องกัน ID ซ้ำใน Portfolio เดียวกัน
-  const isDuplicate = portfolio.items.some((existing) => existing.id === item.id);
-  if (isDuplicate) {
+  if (isDuplicateItemId(portfolios, item.id)) {
     return res.status(409).json({
-      error: `Duplicate Item ID (${item.id}): รายการนี้ถูกบันทึกใน Portfolio นี้แล้ว`,
+      error: `Duplicate Item ID (${item.id}): รายการนี้ถูกบันทึกในระบบแล้ว ไม่สามารถนำเข้าซ้ำได้`,
     });
   }
 
-  // คงโครงสร้างเดิมและเก็บ metadata เสริมของ Challenge ถ้ามี
   const importedItem = {
     id: item.id,
     title: item.title.trim(),
@@ -160,7 +200,7 @@ app.post("/api/portfolios/:id/import-item", (req, res) => {
   res.status(201).json(importedItem);
 });
 
-// แก้ไขข้อมูลหลักของ Portfolio
+// 5. แก้ไขข้อมูลหลักของ Portfolio (ป้องกัน displayedName ซ้ำกับ Portfolio อื่น)
 app.put("/api/portfolios/:id", (req, res) => {
   const portfolios = readPortfolios();
   const idx = portfolios.findIndex((p) => p.id === req.params.id);
@@ -173,9 +213,16 @@ app.put("/api/portfolios/:id", (req, res) => {
     return res.status(400).json({ error });
   }
 
+  const cleanName = (req.body.displayedName || req.body.name).trim();
+  if (isDuplicateDisplayedName(portfolios, cleanName, req.params.id)) {
+    return res.status(409).json({
+      error: `ชื่อ "${cleanName}" มีผู้ใช้งานแล้ว กรุณาใช้ชื่ออื่น`,
+    });
+  }
+
   portfolios[idx] = {
     ...portfolios[idx],
-    displayedName: (req.body.displayedName || req.body.name).trim(),
+    displayedName: cleanName,
     whatIEnjoy: req.body.whatIEnjoy.trim(),
     whatIveTried: req.body.whatIveTried.trim(),
     whatImCuriousAbout: req.body.whatImCuriousAbout.trim(),
@@ -185,7 +232,7 @@ app.put("/api/portfolios/:id", (req, res) => {
   res.json(portfolios[idx]);
 });
 
-// แก้ไข Portfolio Item ภายใน Portfolio
+// 6. แก้ไข Portfolio Item ภายใน Portfolio
 app.put("/api/portfolios/:id/items/:itemId", (req, res) => {
   const portfolios = readPortfolios();
   const portfolio = portfolios.find((p) => p.id === req.params.id);
@@ -226,7 +273,7 @@ app.put("/api/portfolios/:id/items/:itemId", (req, res) => {
   res.json(portfolio.items[itemIdx]);
 });
 
-// ลบ Portfolio ทั้งรายการ
+// 7. ลบ Portfolio ทั้งรายการ
 app.delete("/api/portfolios/:id", (req, res) => {
   const portfolios = readPortfolios();
   const idx = portfolios.findIndex((p) => p.id === req.params.id);
@@ -239,7 +286,7 @@ app.delete("/api/portfolios/:id", (req, res) => {
   res.json({ message: "Portfolio deleted.", deletedId: deleted.id });
 });
 
-// ลบ Portfolio Item ภายใน Portfolio
+// 8. ลบ Portfolio Item ภายใน Portfolio
 app.delete("/api/portfolios/:id/items/:itemId", (req, res) => {
   const portfolios = readPortfolios();
   const portfolio = portfolios.find((p) => p.id === req.params.id);
@@ -258,7 +305,7 @@ app.delete("/api/portfolios/:id/items/:itemId", (req, res) => {
   res.json({ message: "Portfolio item deleted.", deletedItemId: deletedItem.id });
 });
 
-// 5. Export เฉพาะ Portfolio รายบุคคล (my-portfolio.json)
+// 9. Export เฉพาะ Portfolio รายบุคคล (my-portfolio.json)
 app.get("/api/portfolios/:id/export", (req, res) => {
   const portfolios = readPortfolios();
   const portfolio = portfolios.find((p) => p.id === req.params.id);
@@ -270,7 +317,7 @@ app.get("/api/portfolios/:id/export", (req, res) => {
   res.send(JSON.stringify(portfolio, null, 2));
 });
 
-app.listen(PORT, "localhost", () => {
+app.listen(PORT, "0.0.0.0", () => {
   ensureDataFile();
   console.log(`Server is running on http://localhost:${PORT}`);
 });

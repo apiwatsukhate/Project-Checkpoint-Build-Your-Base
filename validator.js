@@ -7,6 +7,34 @@ function isValidHttpUrl(string) {
   }
 }
 
+function normalizeText(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function isDuplicateDisplayedName(portfolios, displayedName, excludePortfolioId = null) {
+  const target = normalizeText(displayedName);
+  if (!target) return false;
+  return portfolios.some((p) => {
+    if (excludePortfolioId && p.id === excludePortfolioId) return false;
+    return normalizeText(p.displayedName || p.name) === target;
+  });
+}
+
+function isDuplicatePortfolioId(portfolios, portfolioId) {
+  if (!portfolioId) return false;
+  return portfolios.some((p) => p.id === portfolioId);
+}
+
+function isDuplicateItemId(portfolios, itemId, excludeItemId = null) {
+  if (!itemId) return false;
+  return portfolios.some((p) =>
+    (p.items || []).some((item) => {
+      if (excludeItemId && item.id === excludeItemId) return false;
+      return item.id === itemId;
+    })
+  );
+}
+
 function validatePortfolio(data) {
   if (!data || typeof data !== "object") return "Invalid portfolio payload.";
   const name = data.displayedName || data.name;
@@ -71,4 +99,7 @@ module.exports = {
   validatePortfolio,
   validatePortfolioItem,
   isValidHttpUrl,
+  isDuplicateDisplayedName,
+  isDuplicatePortfolioId,
+  isDuplicateItemId,
 };

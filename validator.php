@@ -11,7 +11,118 @@ function isValidHttpUrl($string) {
     return $scheme === 'http' || $scheme === 'https';
 }
 
-function validatePortfolio($data) {
+function normalizeDuplicateText($value) {
+    if (!is_string($value) && !is_numeric($value)) {
+        return '';
+    }
+    return strtolower(trim((string)$value));
+}
+
+function isDuplicateDisplayedName(array $portfolios, $displayedName, $excludePortfolioId = null) {
+    $target = normalizeDuplicateText($displayedName);
+    if ($target === '') {
+        return false;
+    }
+
+    foreach ($portfolios as $portfolio) {
+        if (!is_array($portfolio)) {
+            continue;
+        }
+        $currentId = (string)($portfolio['id'] ?? '');
+        if ($excludePortfolioId !== null && $currentId === (string)$excludePortfolioId) {
+            continue;
+        }
+        $existingName = $portfolio['displayedName'] ?? ($portfolio['name'] ?? '');
+        if (normalizeDuplicateText($existingName) === $target) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function isDuplicatePortfolioId(array $portfolios, $portfolioId, $excludePortfolioId = null) {
+    if (!is_string($portfolioId) && !is_numeric($portfolioId)) {
+        return false;
+    }
+    $targetId = trim((string)$portfolioId);
+    if ($targetId === '') {
+        return false;
+    }
+
+    foreach ($portfolios as $portfolio) {
+        if (!is_array($portfolio)) {
+            continue;
+        }
+        $currentId = (string)($portfolio['id'] ?? '');
+        if ($excludePortfolioId !== null && $currentId === (string)$excludePortfolioId) {
+            continue;
+        }
+        if ($currentId === $targetId) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function isDuplicateItemId(array $portfolios, $itemId, $excludeItemId = null) {
+    if (!is_string($itemId) && !is_numeric($itemId)) {
+        return false;
+    }
+    $targetItemId = trim((string)$itemId);
+    if ($targetItemId === '') {
+        return false;
+    }
+
+    foreach ($portfolios as $portfolio) {
+        if (!is_array($portfolio) || !isset($portfolio['items']) || !is_array($portfolio['items'])) {
+            continue;
+        }
+        foreach ($portfolio['items'] as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $currentItemId = (string)($item['id'] ?? '');
+            if ($excludeItemId !== null && $currentItemId === (string)$excludeItemId) {
+                continue;
+            }
+            if ($currentItemId === $targetItemId) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+function generateUniquePortfolioId(array $portfolios, $prefix = 'portfolio') {
+    $milliseconds = (int)round(microtime(true) * 1000);
+    $candidate = $prefix . $milliseconds;
+    $counter = 1;
+
+    while (isDuplicatePortfolioId($portfolios, $candidate)) {
+        $candidate = $prefix . $milliseconds . '_' . $counter;
+        $counter++;
+    }
+
+    return $candidate;
+}
+
+function generateUniqueItemId(array $portfolios, $prefix = 'item') {
+    $milliseconds = (int)round(microtime(true) * 1000);
+    $candidate = $prefix . $milliseconds;
+    $counter = 1;
+
+    while (isDuplicateItemId($portfolios, $candidate)) {
+        $candidate = $prefix . $milliseconds . '_' . $counter;
+        $counter++;
+    }
+
+    return $candidate;
+}
+
+function validatePortfolio($data, array $portfolios = [], $excludePortfolioId = null) {
     if (!is_array($data)) {
         return "Invalid portfolio payload.";
     }
@@ -30,10 +141,24 @@ function validatePortfolio($data) {
         return "What I'm Curious About is required.";
     }
 
+    if (!empty($portfolios)) {
+        $cleanName = trim($name);
+        if (isDuplicateDisplayedName($portfolios, $cleanName, $excludePortfolioId)) {
+            return "Displayed Name '{$cleanName}' already exists.";
+        }
+
+        if (isset($data['id']) && (is_string($data['id']) || is_numeric($data['id']))) {
+            $cleanId = trim((string)$data['id']);
+            if ($cleanId !== '' && isDuplicatePortfolioId($portfolios, $cleanId, $excludePortfolioId)) {
+                return "Duplicate Portfolio ID: {$cleanId}";
+            }
+        }
+    }
+
     return null;
 }
 
-function validatePortfolioItem($item) {
+function validatePortfolioItem($item, array $portfolios = [], $excludeItemId = null) {
     if (!is_array($item)) {
         return "Invalid item payload.";
     }
@@ -72,6 +197,13 @@ function validatePortfolioItem($item) {
         if (!is_string($url) || !isValidHttpUrl($url)) {
             $urlStr = is_scalar($url) ? (string)$url : gettype($url);
             return "Invalid evidence URL: {$urlStr}";
+        }
+    }
+
+    if (!empty($portfolios) && isset($item['id']) && (is_string($item['id']) || is_numeric($item['id']))) {
+        $cleanItemId = trim((string)$item['id']);
+        if ($cleanItemId !== '' && isDuplicateItemId($portfolios, $cleanItemId, $excludeItemId)) {
+            return "Duplicate Item ID: {$cleanItemId}";
         }
     }
 
