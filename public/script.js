@@ -34,6 +34,15 @@ function getEditItemModal() {
   return editItemModalInstance;
 }
 
+function isNameDuplicateInList(name, excludeId = null) {
+  const target = String(name ?? "").trim().toLowerCase();
+  if (!target) return false;
+  return portfolios.some((p) => {
+    if (excludeId && p.id === excludeId) return false;
+    return String(p.displayedName || p.name || "").trim().toLowerCase() === target;
+  });
+}
+
 // โหลดข้อมูลจาก Server
 async function loadPortfolios() {
   try {
@@ -144,20 +153,27 @@ function openEditItemModal(portfolioId, itemId) {
 }
 
 // บันทึกการแก้ไขข้อมูลหลักของ Portfolio
+// บันทึกการแก้ไขข้อมูลหลักของ Portfolio
 document.querySelector("#edit-portfolio-form")?.addEventListener("submit", async function (event) {
   event.preventDefault();
   const data = new FormData(this);
-  const portfolioId = data.get("portfolioId");
+  const editPortfolioId = String(data.get("portfolioId") || "").trim();
+  const cleanEditName = String(data.get("displayedName") || "").trim();
+
+  if (isNameDuplicateInList(cleanEditName, editPortfolioId)) {
+    alert(`ชื่อ "${cleanEditName}" มีอยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น`);
+    return;
+  }
 
   const payload = {
-    displayedName: data.get("displayedName"),
-    whatIEnjoy: data.get("whatIEnjoy"),
-    whatIveTried: data.get("whatIveTried"),
-    whatImCuriousAbout: data.get("whatImCuriousAbout"),
+    displayedName: cleanEditName,
+    whatIEnjoy: String(data.get("whatIEnjoy") || "").trim(),
+    whatIveTried: String(data.get("whatIveTried") || "").trim(),
+    whatImCuriousAbout: String(data.get("whatImCuriousAbout") || "").trim(),
   };
 
   try {
-    const res = await fetch(`/api/portfolios/${portfolioId}`, {
+    const res = await fetch(`/api/portfolios/${encodeURIComponent(editPortfolioId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -173,7 +189,62 @@ document.querySelector("#edit-portfolio-form")?.addEventListener("submit", async
     await loadPortfolios();
     alert("อัปเดตข้อมูล Portfolio เรียบร้อยแล้ว!");
   } catch (err) {
+    console.error("Edit portfolio error:", err);
     alert("เกิดข้อผิดพลาดในการเชื่อมต่อ Server ขณะแก้ไข Portfolio");
+  }
+});
+
+// สร้าง Portfolio ใหม่ผ่าน Server
+const portfolioForm = document.querySelector("#portfolio-form");
+let isSubmittingPortfolio = false;
+
+portfolioForm?.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  if (isSubmittingPortfolio) return;
+
+  const data = new FormData(this);
+  const cleanName = String(data.get("displayedName") || "").trim();
+
+  if (!cleanName) {
+    alert("กรุณากรอกชื่อ Portfolio");
+    return;
+  }
+
+  if (isNameDuplicateInList(cleanName)) {
+    alert(`ชื่อ "${cleanName}" มีอยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น`);
+    return;
+  }
+
+  isSubmittingPortfolio = true;
+  try {
+    const payload = {
+      displayedName: cleanName,
+      whatIEnjoy: String(data.get("whatIEnjoy") || "").trim(),
+      whatIveTried: String(data.get("whatIveTried") || "").trim(),
+      whatImCuriousAbout: String(data.get("whatImCuriousAbout") || "").trim(),
+    };
+
+    const res = await fetch("/api/portfolios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const result = await res.json();
+    if (!res.ok) {
+      alert("Error: " + result.error);
+      return;
+    }
+
+    this.reset();
+    await loadPortfolios();
+    alert("สร้าง Portfolio เรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("เกิดข้อผิดพลาดในการเชื่อมต่อ Server ขณะสร้าง Portfolio");
+  } finally {
+    isSubmittingPortfolio = false;
   }
 });
 

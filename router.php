@@ -99,11 +99,30 @@ if (strpos($uriPath, '/api/') === 0) {
         }
 
         $portfolios = readPortfolios();
-        $name = $body['displayedName'] ?? $body['name'];
+        $name = trim($body['displayedName'] ?? $body['name']);
+
+        // เช็กชื่อ Portfolio ซ้ำ (ไม่สนตัวพิมพ์เล็ก-ใหญ่)
+        if (isDuplicateDisplayedName($portfolios, $name)) {
+            sendJson([
+                'error' => "ชื่อ \"{$name}\" มีอยู่ในระบบแล้ว กรุณาใช้ชื่ออื่น"
+            ], 409);
+        }
+
+        // เช็ก Portfolio ID ซ้ำ (ถ้ามีการส่ง id มาเอง)
+        $requestedId = isset($body['id']) ? trim((string)$body['id']) : '';
+        if ($requestedId !== '' && isDuplicatePortfolioId($portfolios, $requestedId)) {
+            sendJson([
+                'error' => "Duplicate Portfolio ID ({$requestedId}): รหัสนี้มีอยู่ในไฟล์แล้ว"
+            ], 409);
+        }
+
+        $newId = ($requestedId !== '')
+            ? $requestedId
+            : generateUniquePortfolioId($portfolios, 'portfolio');
 
         $newPortfolio = [
-            'id' => 'portfolio' . currentMillis(),
-            'displayedName' => trim($name),
+            'id' => $newId,
+            'displayedName' => $name,
             'whatIEnjoy' => trim($body['whatIEnjoy']),
             'whatIveTried' => trim($body['whatIveTried']),
             'whatImCuriousAbout' => trim($body['whatImCuriousAbout']),
@@ -137,11 +156,23 @@ if (strpos($uriPath, '/api/') === 0) {
             sendJson(['error' => $error], 400);
         }
 
+        // เช็ก Item ID ซ้ำทั้งระบบ (ถ้ามีการส่ง id มาเอง)
+        $requestedItemId = isset($body['id']) ? trim((string)$body['id']) : '';
+        if ($requestedItemId !== '' && isDuplicateItemId($portfolios, $requestedItemId)) {
+            sendJson([
+                'error' => "Duplicate Item ID ({$requestedItemId}): รหัส Item นี้มีอยู่ในไฟล์แล้ว"
+            ], 409);
+        }
+
+        $newItemId = ($requestedItemId !== '')
+            ? $requestedItemId
+            : generateUniqueItemId($portfolios, 'item');
+
         $skills = array_values(array_filter(array_map('trim', $body['skills']), fn($s) => $s !== ''));
         $evidence = array_values(array_map('trim', $body['evidence']));
 
         $newItem = [
-            'id' => 'item' . currentMillis(),
+            'id' => $newItemId,
             'title' => trim($body['title']),
             'type' => trim($body['type']),
             'date' => trim($body['date']),
